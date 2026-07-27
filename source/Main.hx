@@ -21,6 +21,6 @@ class Main extends Sprite
 			stage.scaleMode = StageScaleMode.NO_SCALE;
 		}
 
-		addChild(new FlxGame(1280, 720, PlayState, 1, 60, 60, true));
+		addChild(new FlxGame(1280, 720, PlayState, 60, 60, true));
 	}
 }
