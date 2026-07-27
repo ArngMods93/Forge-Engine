@@ -1,0 +1,53 @@
+{
+  "song": {
+    "song": "Test",
+    "bpm": 100,
+    "needsVoices": true,
+    "speed": 1,
+    "notes": [
+      {
+        "sectionNotes": [
+          [0, 4, 0],
+          [600, 5, 0],
+          [1200, 6, 0],
+          [1800, 7, 400]
+        ],
+        "lengthInSteps": 16,
+        "typeOfSection": 0,
+        "mustHitSection": true,
+        "bpm": 100,
+        "changeBPM": false,
+        "gfSection": false
+      },
+      {
+        "sectionNotes": [
+          [2400, 0, 0],
+          [3000, 1, 0],
+          [3600, 2, 0],
+          [4200, 3, 0]
+        ],
+        "lengthInSteps": 16,
+        "typeOfSection": 0,
+        "mustHitSection": false,
+        "bpm": 100,
+        "changeBPM": false,
+        "gfSection": false
+      },
+      {
+        "sectionNotes": [
+          [4800, 4, 0],
+          [5100, 5, 0],
+          [5400, 6, 0],
+          [5700, 7, 0],
+          [6000, 4, 600]
+        ],
+        "lengthInSteps": 16,
+        "typeOfSection": 0,
+        "mustHitSection": true,
+        "bpm": 100,
+        "changeBPM": false,
+        "gfSection": false
+      }
+    ]
+  }
+}

@@ -31,12 +31,17 @@ An engine for Friday Night Funkin' built from scratch.
 ```
 forge-engine/
 ├── source/
-│   ├── Main.hx          # entry point
+│   ├── Main.hx            # entry point, boots straight into PlayState
+│   ├── backend/
+│   │   ├── Conductor.hx    # BPM/song-position tracking
+│   │   └── Song.hx         # chart loading (Psych-compatible JSON)
+│   ├── objects/
+│   │   ├── Note.hx         # a single note/sustain segment
+│   │   └── StrumNote.hx    # the receptor each note scrolls toward
 │   └── states/
-│       ├── MenuState.hx # main menu (placeholder)
-│       └── PlayState.hx # gameplay (placeholder)
+│       └── PlayState.hx    # the actual gameplay loop
 ├── assets/
-│   ├── data/            # charts, configs (json)
+│   ├── data/            # charts (json) — includes a test chart at data/test/easy.json
 │   ├── images/          # sprites, backgrounds
 │   ├── music/           # instrumentals, vocals
 │   └── sounds/          # sfx
@@ -45,9 +50,18 @@ forge-engine/
 └── project.xml # OpenFL/Lime build config
 ```
 
+## Where things stand
+No menus, no week select — just chart + song playback, on purpose. Right
+now you can boot straight into a test chart (`assets/data/test/easy.json`)
+with placeholder colored-block notes; no instrumental required, since
+Conductor falls back to its own clock if there's no audio loaded.
+
 ## Roadmap
-- [ ] Chart loading system (JSON parsing)
-- [ ] Note spawning and scrolling
-- [ ] Input + hit windows (sick/good/bad/shit)
+- [x] Chart loading (Psych-compatible JSON)
+- [x] Note spawning and scrolling
+- [x] Sustain/hold notes (input system ported from Lua to native Haxe)
+- [ ] Real arrow sprites/animations (placeholders are just colored blocks for now)
+- [ ] Judgment tiers (sick/good/bad/shit) instead of a flat hit/miss
 - [ ] Health system / game over
-- [ ] Week select / freeplay menu
+- [ ] Broader Psych chart features (events, BPM changes mid-song)
+- [ ] Week select / freeplay menu (later, not a priority right now)

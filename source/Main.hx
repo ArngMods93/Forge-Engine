@@ -3,11 +3,12 @@ package;
 import flixel.FlxGame;
 import openfl.display.Sprite;
 import openfl.display.StageScaleMode;
-import states.MenuState;
+import states.PlayState;
 
 /**
- * Punto de entrada de Forge Engine.
- * Configura la ventana base y arranca en el MenuState.
+ * Entry point for Forge Engine.
+ * Boots straight into PlayState — no menus, no week select, just charts
+ * and songs running. That's all we're building toward right now.
  */
 class Main extends Sprite
 {
@@ -20,6 +21,6 @@ class Main extends Sprite
 			stage.scaleMode = StageScaleMode.NO_SCALE;
 		}
 
-		addChild(new FlxGame(1280, 720, MenuState, 1, 60, 60, true));
+		addChild(new FlxGame(1280, 720, PlayState, 1, 60, 60, true));
 	}
 }
