@@ -119,7 +119,9 @@ class PlayState extends FlxState
 				var noteType:String = noteData.length > 3 ? Std.string(noteData[3]) : "";
 
 				var dir:Int = rawDir % 4;
-				var mustPress:Bool = section.mustHitSection ? (rawDir >= 4) : (rawDir < 4);
+				// 0-3 respects mustHitSection as-is; 4-7 flips it. This is the
+				// same convention Psych (and the base game) use.
+				var mustPress:Bool = (rawDir < 4) ? section.mustHitSection : !section.mustHitSection;
 
 				spawnNote(strumTime, dir, sustainLength, mustPress, noteType);
 			}
