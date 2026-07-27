@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<project>
+
+	<!-- ====================== Info general ====================== -->
+	<meta title="Forge Engine" package="com.forgeengine.game" version="0.1.0" company="ArngMods93" />
+	<app main="Main" file="ForgeEngine" path="export" />
+
+	<!-- ====================== Config de ventana ====================== -->
+	<window width="1280" height="720" fps="60" background="#000000" hardware="true" vsync="false" />
+	<window unless="mobile" resizable="true" />
+	<window if="html5" resizable="true" />
+
+	<!-- ====================== Librerías ====================== -->
+	<haxelib name="openfl" />
+	<haxelib name="flixel" />
+	<haxelib name="flixel-addons" />
+	<haxelib name="flixel-ui" />
+
+	<!-- ====================== Source ====================== -->
+	<source path="source" />
+
+	<!-- ====================== Assets ====================== -->
+	<assets path="assets/images" rename="images" if="debug" />
+	<assets path="assets/data" rename="data" />
+	<assets path="assets/music" rename="music" />
+	<assets path="assets/sounds" rename="sounds" />
+
+	<!-- ====================== Flags de compilación ====================== -->
+	<set name="BUILD_DIR" value="export" />
+	<define name="FORGE_VERSION" value="0.1.0" />
+
+</project>
