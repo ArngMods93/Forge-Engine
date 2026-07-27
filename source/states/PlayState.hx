@@ -22,7 +22,7 @@ import objects.StrumNote;
 class PlayState extends FlxState
 {
 	public static var SONG:SwagSong;
-	public static var chartPath:String = "assets/data/test/easy.json";
+	public static var chartPath:String = "data/test/easy.json";
 
 	var strumLineOpponent:FlxTypedGroup<StrumNote>;
 	var strumLinePlayer:FlxTypedGroup<StrumNote>;
@@ -78,7 +78,7 @@ class PlayState extends FlxState
 		scoreText.setFormat(null, 16, FlxColor.WHITE, "center");
 		add(scoreText);
 
-		var musicPath = "assets/music/" + SONG.song + "/Inst.ogg";
+		var musicPath = "music/" + SONG.song + "/Inst.ogg";
 		if (openfl.Assets.exists(musicPath))
 		{
 			FlxG.sound.playMusic(musicPath);
