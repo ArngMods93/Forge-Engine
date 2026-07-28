@@ -2,7 +2,7 @@
 <project>
 
 	<!-- ====================== Info general ====================== -->
-	<meta title="Forge Engine" package="com.forgeengine.game" version="0.1.0" company="ArngMods93" />
+	<meta title="Forge Engine" package="com.funkin.forgeengine" version="0.1.0" company="ArgMods" />
 	<app main="Main" file="ForgeEngine" path="export" />
 
 	<!-- ====================== Config de ventana ====================== -->
@@ -20,10 +20,10 @@
 	<source path="source" />
 
 	<!-- ====================== Assets ====================== -->
-	<assets path="assets/images" rename="images" if="debug" />
-	<assets path="assets/data" rename="data" />
-	<assets path="assets/music" rename="music" />
-	<assets path="assets/sounds" rename="sounds" />
+	 <assets path="assets/images" />
+     <assets path="assets/data" rename="data" />
+     <assets path="assets/music" />
+     <assets path="assets/sounds" />
 
 	<!-- ====================== Flags de compilación ====================== -->
 	<set name="BUILD_DIR" value="export" />

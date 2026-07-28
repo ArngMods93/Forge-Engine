@@ -1,48 +1,61 @@
 package objects;
 
 import flixel.FlxSprite;
-import flixel.util.FlxColor;
+import flixel.graphics.frames.FlxAtlasFrames;
 
-/**
- * A single note. Doesn't do much on its own — PlayState handles spawning,
- * scrolling and hit detection. This just carries the note's data around
- * and draws a placeholder graphic until we've got real sprites.
- */
 class Note extends FlxSprite
 {
-	public var strumTime:Float;
-	public var noteDir:Int; // 0 = left, 1 = down, 2 = up, 3 = right
-	public var sustainLength:Float;
+	public var strumTime:Float = 0;
+	public var noteData:Int = 0;
+	public var mustPress:Bool = false;
 	public var isSustainNote:Bool = false;
-	public var noteType:String = "";
-	public var mustPress:Bool; // true = this one's the player's to hit
+	
 	public var wasHit:Bool = false;
 	public var tooLate:Bool = false;
 	public var canBeHit:Bool = false;
 
-	static var dirColors:Array<FlxColor> = [0xFFC24B99, 0xFF00FFFF, 0xFF12FA05, 0xFFF9393F];
+	private var colorArray:Array<String> = ['purple', 'blue', 'green', 'red'];
 
-	public function new(strumTime:Float, noteDir:Int, sustainLength:Float, mustPress:Bool, isSustainNote:Bool = false)
+	public function new(strumTime:Float, noteData:Int, mustPress:Bool, isSustainNote:Bool = false)
 	{
 		super();
 
 		this.strumTime = strumTime;
-		this.noteDir = noteDir;
-		this.sustainLength = sustainLength;
+		this.noteData = noteData;
 		this.mustPress = mustPress;
 		this.isSustainNote = isSustainNote;
 
-		// Placeholder art: a colored block until real arrow sprites/animations
-		// are wired up. Sustain segments are drawn thinner so they read as a tail.
+		// Ruta corregida: quitamos el .png/.xml final para que FlxAtlasFrames lo maneje
+		var path:String = 'assets/images/noteSkins/NOTE_assets';
+		
+		try {
+			frames = FlxAtlasFrames.fromSparrow(path + '.png', path + '.xml');
+		} catch(e:Dynamic) {
+			trace("ERROR: No se pudo cargar el atlas de las notas en " + path);
+		}
+
+		var color:String = colorArray[noteData % 4];
+
 		if (isSustainNote)
 		{
-			makeGraphic(12, 30, dirColors[noteDir % 4]);
+			animation.addByPrefix('hold', color + ' hold piece');
+			animation.addByPrefix('end', color + ' hold end');
+			animation.play('hold');
 		}
 		else
 		{
-			makeGraphic(40, 40, dirColors[noteDir % 4]);
+			// Basado en tu XML: purple0000, blue0000, etc.
+			animation.addByPrefix('scroll', color + '0');
+			animation.play('scroll');
 		}
 
 		antialiasing = true;
+		scale.set(0.7, 0.7);
+		updateHitbox();
+	}
+
+	override function update(elapsed:Float)
+	{
+		super.update(elapsed);
 	}
 }

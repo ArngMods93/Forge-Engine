@@ -1,36 +1,58 @@
 package objects;
 
 import flixel.FlxSprite;
-import flixel.util.FlxColor;
+import flixel.graphics.frames.FlxAtlasFrames;
 
-/**
- * The receptor sitting at the top of a strumline — the target notes
- * scroll toward. Lights up on a hit or on keypress. Placeholder art
- * for now; swap makeGraphic for real arrow sprites/animations later.
- */
 class StrumNote extends FlxSprite
 {
-	public var noteDir:Int;
-	public var playerStrum:Bool;
+	public var noteData:Int = 0;
+	private var colArray:Array<String> = ['left', 'down', 'up', 'right'];
 
-	public function new(x:Float, y:Float, noteDir:Int, playerStrum:Bool)
+	public function new(x:Float, y:Float, noteData:Int)
 	{
 		super(x, y);
+		this.noteData = noteData;
 
-		this.noteDir = noteDir;
-		this.playerStrum = playerStrum;
+		var path:String = 'assets/images/noteSkins/NOTE_assets';
+		
+		try {
+			frames = FlxAtlasFrames.fromSparrow(path + '.png', path + '.xml');
+		} catch(e:Dynamic) {
+			trace("ERROR: No se pudo cargar el atlas de los strums en " + path);
+		}
 
-		makeGraphic(40, 40, FlxColor.WHITE);
-		alpha = 0.6;
-	}
+		var col:String = colArray[noteData % 4];
 
-	public function playConfirm():Void
-	{
-		alpha = 1;
+		// Prefijos basados en tu XML
+		animation.addByPrefix('static', 'arrow' + col.toUpperCase());
+		animation.addByPrefix('pressed', col + ' press', 24, false);
+		animation.addByPrefix('confirm', col + ' confirm', 24, false);
+
+		antialiasing = true;
+		scale.set(0.7, 0.7);
+		updateHitbox();
+		
+		playStatic();
 	}
 
 	public function playStatic():Void
 	{
-		alpha = 0.6;
+		animation.play('static');
+		centerOffsets();
+		centerOrigin();
+	}
+
+	public function playPressed():Void
+	{
+		animation.play('pressed');
+		centerOffsets();
+		centerOrigin();
+	}
+
+	public function playConfirm():Void
+	{
+		animation.play('confirm');
+		centerOffsets();
+		centerOrigin();
 	}
 }

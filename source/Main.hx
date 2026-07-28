@@ -4,6 +4,7 @@ import flixel.FlxGame;
 import openfl.display.Sprite;
 import openfl.display.StageScaleMode;
 import states.PlayState;
+import debug.FPSCounter;
 
 /**
  * Entry point for Forge Engine.
@@ -22,5 +23,9 @@ class Main extends Sprite
 		}
 
 		addChild(new FlxGame(1280, 720, PlayState, 60, 60, true));
+
+		#if debug
+		addChild(new FPSCounter(10, 10, 0xFFFFFF));
+		#end
 	}
 }
