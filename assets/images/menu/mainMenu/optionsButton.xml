@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextureAtlas imagePath="optionsButton.png">
+	<!-- Created using the Spritesheet and XML generator -->
+	<!-- https://uncertainprod.github.io/FNF-Spritesheet-XML-generator-Web -->
+	<SubTexture name="options idle0000" x="0" y="510" width="269" height="250" frameX="1" frameY="-6" frameWidth="268" frameHeight="265"/>
+	<SubTexture name="options idle0001" x="0" y="510" width="269" height="250" frameX="1" frameY="-6" frameWidth="268" frameHeight="265"/>
+	<SubTexture name="options idle0002" x="0" y="510" width="269" height="250" frameX="1" frameY="-6" frameWidth="268" frameHeight="265"/>
+	<SubTexture name="options selected0000" x="803" y="514" width="250" height="235" frameX="-10" frameY="-14" frameWidth="268" frameHeight="265"/>
+</TextureAtlas>

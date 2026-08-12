@@ -23,6 +23,7 @@
 	 <assets path="assets/images" />
      <assets path="assets/data" rename="data" />
      <assets path="assets/music" />
+	 <assets path="assets/songs" />
      <assets path="assets/sounds" />
 
 	<!-- ====================== Flags de compilación ====================== -->

@@ -6,6 +6,7 @@ import flixel.FlxState;
 import flixel.group.FlxGroup.FlxTypedGroup;
 import flixel.input.FlxInput.FlxInputState;
 import flixel.input.keyboard.FlxKey;
+import flixel.sound.FlxSound;
 import flixel.text.FlxText;
 import flixel.util.FlxColor;
 import backend.Conductor;
@@ -13,6 +14,8 @@ import backend.Song;
 import backend.Song.SwagSong;
 import objects.Note;
 import objects.StrumNote;
+import objects.HealthBar;
+import backend.VocalsHandler;
 
 /**
  * PlayState.hx - El motor principal de Forge Engine.
@@ -44,6 +47,8 @@ class PlayState extends FlxState
 	var scoreText:FlxText;
 	var score:Int = 0;
 	var misses:Int = 0;
+	var healthBar:HealthBar;
+	var vocals:VocalsHandler;
 
 	// Teclas (Psych Engine style)
 	var keyBinds:Array<Array<FlxKey>> = [
@@ -81,25 +86,36 @@ class PlayState extends FlxState
 		generateSong();
 
 		// Setup de UI
+		healthBar = new HealthBar(FlxG.width / 2 - 300, FlxG.height - 90, 600, 20);
+		add(healthBar);
+
 		scoreText = new FlxText(0, FlxG.height - 50, FlxG.width, "Score: 0 | Misses: 0");
 		scoreText.setFormat(null, 24, FlxColor.WHITE, "center", OUTLINE, FlxColor.BLACK);
 		scoreText.borderSize = 1.5;
 		add(scoreText);
 
-		// Carga y reproducción de audio
-		var instPath = "assets/music/" + SONG.song + "/Inst.ogg";
-		trace("SONG.song = " + SONG.song);
-		trace("Inst path = " + instPath);
-		trace("Exists = " + openfl.Assets.exists(instPath));
+		// Carga y reproducción de audio. IMPORTANTE: cargamos voces ANTES
+		// de arrancar el instrumental para poder disparar todo en sync.
+		var instPath = "assets/songs/" + SONG.song + "/Inst.ogg";
+
+		vocals = new VocalsHandler();
+		vocals.load(SONG.song);
 
 		if (openfl.Assets.exists(instPath))
 		{
 			FlxG.sound.playMusic(instPath);
+			vocals.play();
 		}
 		else
 		{
 			trace('No instrumental found at $instPath — check the path/casing against project.xml.');
 		}
+	}
+
+	function stopAllAudio():Void
+	{
+		if (FlxG.sound.music != null) FlxG.sound.music.stop();
+		if (vocals != null) vocals.stop();
 	}
 
 	function generateStrumlines():Void
@@ -162,21 +178,41 @@ class PlayState extends FlxState
 		}
 	}
 
+	// Cuánto tiempo (en ms) esperar entre chequeos de resync de voces con el inst.
+	var resyncTimer:Float = 0;
+
 	override public function update(elapsed:Float):Void
 	{
 		super.update(elapsed);
 
 		Conductor.update(elapsed);
 
-		// Reinicio rápido con ESCAPE
+		// Cada ~1s realineamos voces con el instrumental por si el motor
+		// de audio dejó driftear alguno de los tracks.
+		resyncTimer += elapsed;
+		if (resyncTimer > 1)
+		{
+			resyncTimer = 0;
+			if (vocals != null) vocals.resyncToMusic();
+		}
+
+		// Escape always returns to the menu and shuts down both music tracks.
 		if (FlxG.keys.justPressed.ESCAPE)
 		{
-			if (FlxG.sound.music != null) FlxG.sound.music.stop();
-			FlxG.switchState(new PlayState());
+			stopAllAudio();
+			FlxG.switchState(new MainMenuState());
+			return;
 		}
 
 		updateNotePositions();
 		handleInput();
+
+		if (healthBar.healthValue <= 0)
+		{
+			stopAllAudio();
+			FlxG.switchState(new PlayState());
+			return;
+		}
 
 		scoreText.text = 'Score: $score | Misses: $misses';
 	}
@@ -202,13 +238,24 @@ class PlayState extends FlxState
 				opponentNoteHit(n);
 			}
 
-			// Lógica de Miss (nota que pasó de largo)
+			// Limpieza de sustains del oponente ya "cantados" — sin esto
+			// se acumulan vivos porque wasHit=true los saca del branch de miss.
+			if (!n.mustPress && n.wasHit && n.isSustainNote && Conductor.songPosition > n.strumTime + safeZoneMs)
+			{
+				n.kill();
+			}
+
+			// Lógica de Miss (nota del jugador que pasó de largo)
 			if (n.mustPress && !n.wasHit && Conductor.songPosition > n.strumTime + safeZoneMs)
 			{
 				n.tooLate = true;
-				if (!n.isSustainNote) 
+				if (!n.isSustainNote)
 				{
 					misses++;
+					healthBar.damage(0.1);
+					// Mutear voz del jugador — así NO se escucha a BF
+					// "cantando" una nota que en realidad no tocaste.
+					if (vocals != null) vocals.missPlayer();
 				}
 				n.kill();
 			}
@@ -219,6 +266,9 @@ class PlayState extends FlxState
 	{
 		n.wasHit = true;
 		strumLineOpponent.members[n.noteData].playConfirm();
+		// Aseguramos que la voz del oponente esté sonando (por si un miss
+		// previo la había silenciado en modo split-vocals).
+		if (vocals != null) vocals.hitOpponent();
 		// Aquí se añadiría dad.playAnim en el futuro
 		if (!n.isSustainNote) n.kill();
 	}
@@ -227,7 +277,10 @@ class PlayState extends FlxState
 	{
 		n.wasHit = true;
 		score += 100;
+		healthBar.heal(0.05);
 		strumLinePlayer.members[n.noteData].playConfirm();
+		// Restauramos el volumen de la voz del jugador tras un miss previo.
+		if (vocals != null) vocals.hitPlayer();
 		// Aquí se añadiría bf.playAnim en el futuro
 		if (!n.isSustainNote) n.kill();
 	}
